@@ -7,6 +7,8 @@ interface Props {
   title?: string;
   help1?: string;
   help2?: string;
+  /** second line in the title box (default: a rule) */
+  subtitle?: string;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
   deptChar = dept[0],
   help1 = "Bruk piltastene for å velge.",
   help2 = "Alt-F9 for å endre på menyen.",
+  subtitle = "======",
 } = Astro.props;
 
 const theCrt = {
@@ -81,7 +84,7 @@ const crtFx = {
           {title}
           <br />
           <span class="overflow-hidden whitespace-nowrap text-clip block"
-            >======</span
+            >{subtitle}</span
           >
         </h1>
       </div>

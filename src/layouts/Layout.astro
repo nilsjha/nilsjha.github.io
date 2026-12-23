@@ -4,13 +4,14 @@ import "../styles/global.css";
 
 interface Props {
   title: string;
+  lang?: string;
 }
 
-const { title = "nilsjha.github.io" } = Astro.props;
+const { title = "nilsjha.github.io", lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content="" />
@@ -32,7 +33,7 @@ const { title = "nilsjha.github.io" } = Astro.props;
       sizes="16x16"
       href="/assets/favicon-16x16.png"
     />
-    <link rel="manifest" href="assets/site.webmanifest" />
+    <link rel="manifest" href="/assets/site.webmanifest" />
     <title>{title}</title>
     <ClientRouter />
   </head>
