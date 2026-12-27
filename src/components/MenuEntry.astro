@@ -5,6 +5,10 @@ interface Props {
   href: string;
   active?: boolean;
   hideOnMobile?: boolean;
+  /** a full page load (for pages outside Astro, like /tv/) */
+  reload?: boolean;
+  /** text colour class (default cyan) */
+  tone?: string;
 }
 
 const {
@@ -13,11 +17,16 @@ const {
   body = "Norsk nettavis.",
   active = false,
   hideOnMobile = false,
+  reload = false,
+  tone = "text-cyan-400",
 } = Astro.props;
 ---
 
 <li
-  class="group font-mono font-bold text-cyan-400 md:grid md:grid-cols-subgrid md:col-span-2 justify-center items-center flex flex-col"
+  class:list={[
+    "group font-mono font-bold md:grid md:grid-cols-subgrid md:col-span-2 justify-center items-center flex flex-col",
+    tone,
+  ]}
 >
   <div class="col-start-1 flex flex-row justify-start gap-1">
     <aside
@@ -28,13 +37,15 @@ const {
       {"==>"}
     </aside>
     <div class="text-xl md:text-base p-1 md:p-0">
-      <a href={href}>
+      <a href={href} data-astro-reload={reload || undefined}>
         <h2>{title}</h2>
       </a>
     </div>
   </div>
-  <div class="justify-self-start col-start-2 hidden md:block min-w-0 max-w-full">
-    <a href={href}>
+  <div
+    class="justify-self-start col-start-2 hidden md:block min-w-0 max-w-full"
+  >
+    <a href={href} data-astro-reload={reload || undefined}>
       <p class="overflow-hidden whitespace-nowrap text-ellipsis">{body}</p>
     </a>
   </div>

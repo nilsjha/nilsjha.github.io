@@ -1,0 +1,258 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Banner from "@components/Banner.astro";
+import MenuEntry from "@components/MenuEntry.astro";
+import MenuSpacer from "@components/MenuSpacer.astro";
+import MenuList from "@components/MenuList.astro";
+import Footer from "@components/Footer.astro";
+import Screen from "@components/Screen.astro";
+
+interface Props {
+  lang: "nn" | "en";
+}
+const { lang } = Astro.props;
+
+// the page's words; the old TV set in the corner does the talking
+const text = {
+  nn: {
+    title: "Julespesial 2026",
+    help1: "Set deg godt til rette,",
+    help2: "tenn eit lys og slå på TV-en.",
+    intro:
+      "Tekst-TV kom til Noreg i 1983 og var det første digitale mediet vårt. Nyheiter, vêr og sportsresultat vart sende som informasjon saman med TV-biletet, tilgjengeleg i kvar avkrok og kvart dalstrok som hadde dekning – og det var nesten heile folket. Tenesta gjekk i 42 år, fram til 2025. Her kan du bla i ein ny versjon, med ventemusikk og snø på skjermen.",
+    wish: "Ha ei god julehøgtid!",
+    tv: "Tekst-TV-demo",
+    home: "Heim",
+    back: "RETURN til hovudmenyen",
+  },
+  en: {
+    title: "Christmas special 2026",
+    help1: "Get comfortable,",
+    help2: "light a candle and switch on the TV.",
+    intro:
+      "Teletext came to Norway in 1983 as the country's first digital medium. News, weather and results went out as information alongside the TV picture, there in every nook and valley the signal reached – and that was nearly everyone. The service ran for 42 years, until 2025. Here you can leaf through a new take on it, with waiting music and snow on the screen.",
+    wish: "Have a peaceful Christmas!",
+    tv: "Tekst-TV demo",
+    home: "Home",
+    back: "RETURN to the main menu",
+  },
+}[lang];
+
+const base = "/julespesial-2026/";
+const langs = [
+  { code: "nn", label: "NN", href: base },
+  { code: "en", label: "EN", href: `${base}en/` },
+];
+
+// a string of fairy lights: one bulb per character, each its own colour and beat
+const bulbs = Array.from({ length: 24 }, (_, i) => ({
+  colour: ["#ff3b3b", "#ffd23b", "#3bff6e", "#3bc8ff"][i % 4],
+  delay: `${((i * 7) % 11) * 0.13}s`,
+}));
+---
+
+<Layout title={text.title} lang={lang}>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <Banner
+    orgChar="G"
+    org="God"
+    deptChar="J"
+    dept="Jul"
+    title="God Jul"
+    subtitle="26"
+    help1={text.help1}
+    help2={text.help2}
+  />
+  <Screen>
+    <nav class="langs" aria-label="Språk / Language">
+      {
+        langs.map((l) =>
+          l.code === lang ? (
+            <span class="text-black bg-cyan-400 px-1">{l.label}</span>
+          ) : (
+            <a
+              class="_hotlink px-1"
+              href={l.href}
+              hreflang={l.code}
+              data-lang={l.code}
+            >
+              {l.label}
+            </a>
+          ),
+        )
+      }
+    </nav>
+    <div class="lights" aria-hidden="true">
+      {
+        bulbs.map((b) => (
+          <span style={`color:${b.colour};animation-delay:${b.delay}`}>●</span>
+        ))
+      }
+    </div>
+    <div class="my-6 md:m-8">
+      <div
+        class="flex flex-col items-center justify-center mx-auto md:w-2/3 max-w-[60ch] gap-6 text-center leading-relaxed"
+      >
+        <p class="text-xl md:text-3xl text-red-500 md:whitespace-nowrap">
+          <span class="star mx-3" aria-hidden="true">★</span>
+          {text.wish}
+          <span class="star mx-3" aria-hidden="true">★</span>
+        </p>
+        <p>
+          {text.intro}<span class="text-black bg-white">&nbsp;</span>
+        </p>
+      </div>
+    </div>
+    <MenuList>
+      <MenuEntry href="/" title={text.home} body={text.back} />
+      <MenuSpacer />
+      <MenuEntry href="/tv/?fs" title="Tekst-TV" body={text.tv} reload />
+    </MenuList>
+    <div class="lights" aria-hidden="true">
+      {
+        bulbs.map((b) => (
+          <span style={`color:${b.colour};animation-delay:${b.delay}`}>●</span>
+        ))
+      }
+    </div>
+  </Screen>
+  <Footer home={true} />
+</Layout>
+
+<style>
+  #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  :global(main) {
+    position: relative;
+    z-index: 1;
+  }
+  .langs {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .lights {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    margin: 0.75rem 0;
+    overflow: hidden;
+    width: 100%;
+    max-width: 90vw;
+  }
+  .lights span {
+    animation: twinkle 1.6s ease-in-out infinite;
+    text-shadow: 0 0 6px currentColor;
+  }
+  .star {
+    color: #ffd23b;
+    display: inline-block;
+    animation: twinkle 2.4s ease-in-out infinite;
+    text-shadow: 0 0 8px #ffd23b;
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lights span,
+    .star {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Falling snow on a canvas behind the page; started again after each
+  // client-side navigation, and it stops when its canvas has left the page.
+  function snow() {
+    const canvas = document.getElementById("snow") as HTMLCanvasElement | null;
+    if (!canvas || canvas.dataset.running) return;
+    canvas.dataset.running = "1";
+    const ctx = canvas.getContext("2d")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0,
+      h = 0;
+    const flakes: { x: number; y: number; r: number; v: number; p: number }[] =
+      [];
+    const resize = () => {
+      const dpr = devicePixelRatio || 1;
+      w = innerWidth;
+      h = innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const want = Math.round((w * h) / 9000);
+      while (flakes.length < want)
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.8 + Math.random() * 2.2,
+          v: 0.3 + Math.random() * 0.9,
+          p: Math.random() * Math.PI * 2,
+        });
+      flakes.length = want;
+    };
+    resize();
+    addEventListener("resize", resize);
+    let t = 0;
+    const frame = () => {
+      if (!canvas.isConnected) {
+        removeEventListener("resize", resize);
+        return;
+      }
+      t += 0.01;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const f of flakes) {
+        if (!still) {
+          f.y += f.v * f.r * 0.6;
+          f.x += Math.sin(t + f.p) * 0.4;
+          if (f.y > h + 4) {
+            f.y = -4;
+            f.x = Math.random() * w;
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!still) requestAnimationFrame(frame);
+    };
+    frame();
+  }
+  document.addEventListener("astro:page-load", snow);
+
+  // Language: a choice on the switch is kept; with none, a browser that reads
+  // no Norwegian goes to the English page.
+  const KEY = "julespesial-lang";
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLAnchorElement>(".langs a[data-lang]")
+      .forEach((a) =>
+        a.addEventListener("click", () =>
+          localStorage.setItem(KEY, a.dataset.lang!),
+        ),
+      );
+    const here = document.documentElement.lang;
+    if (here !== "nn" && here !== "en") return;
+    const norwegian = navigator.languages.some((l) => /^(nb|nn|no)\b/i.test(l));
+    const want = localStorage.getItem(KEY) ?? (norwegian ? "nn" : "en");
+    const go = document.querySelector<HTMLAnchorElement>(
+      `.langs a[data-lang="${want}"]`,
+    );
+    if (want !== here && go) location.replace(go.href);
+  });
+</script>
